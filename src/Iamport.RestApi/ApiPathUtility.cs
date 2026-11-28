@@ -9,6 +9,19 @@ namespace Iamport.RestApi
     {
         private static readonly string[] PathSeparators = new[] { "/" };
 
+        internal static string EncodePathSegment(string value, string paramName)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentNullException(paramName);
+            }
+            if (value == "." || value == "..")
+            {
+                throw new ArgumentException("An ID cannot be a URI dot segment.", paramName);
+            }
+            return Uri.EscapeDataString(value);
+        }
+
         /// <summary>
         /// 주어진 기본 경로 혹은 URL에 추가 경로 혹은 URL을 붙이거나 덮어써서 반환합니다.
         /// 추가 경로가 scheme으로 시작할 경우 baseUrlOrPath 전체를 무시합니다.

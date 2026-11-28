@@ -88,7 +88,7 @@ namespace Iamport.RestApi.Tests.Apis
                 AuthenticationNumber = "123456",
                 CardNumber = "1234-1234-1234-1234",
                 Expiry = "2200-12",
-                Id = Guid.NewGuid().ToString(),
+                Id = "customer A+B",
                 PartialPassword = "12",
             };
             var expectedResult = new IamportResponse<Customer>
@@ -113,7 +113,7 @@ namespace Iamport.RestApi.Tests.Apis
                         It.Is<IamportRequest<CustomerRegistration>>(req =>
                             req.Method == HttpMethod.Post
                             && req.Content == aRequest
-                            && req.ApiPathAndQueryString.EndsWith($"subscribe/customers/{aRequest.Id}"))));
+                            && req.ApiPathAndQueryString.EndsWith("subscribe/customers/customer%20A%2BB"))));
         }
 
         [Theory]
@@ -148,6 +148,7 @@ namespace Iamport.RestApi.Tests.Apis
 
         [Theory]
         [InlineData("customer")]
+        [InlineData("customer A+B")]
         [InlineData("홍길동")]
         [InlineData("abcd:홍길동")]
         [InlineData("abcd/홍길동")]
@@ -177,7 +178,17 @@ namespace Iamport.RestApi.Tests.Apis
                         It.Is<IamportRequest>(req =>
                             req.Method == HttpMethod.Get
                             && req.Content == null
-                            && req.ApiPathAndQueryString.EndsWith($"subscribe/customers/{WebUtility.UrlEncode(customerId)}"))));
+                            && req.ApiPathAndQueryString.EndsWith($"subscribe/customers/{Uri.EscapeDataString(customerId)}"))));
+        }
+
+        [Theory]
+        [InlineData(".")]
+        [InlineData("..")]
+        public async Task Customer_ID_paths_reject_dot_segments(string id)
+        {
+            var sut = new SubscribeApi(new Mock<IIamportClient>().Object);
+            await Assert.ThrowsAsync<ArgumentException>(() => sut.GetCustomerAsync(id));
+            await Assert.ThrowsAsync<ArgumentException>(() => sut.DeleteCustomerAsync(id));
         }
 
         [Fact]

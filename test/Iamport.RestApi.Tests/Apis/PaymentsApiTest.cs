@@ -243,16 +243,18 @@ namespace Iamport.RestApi.Tests.Apis
                 () => sut.GetAsync(expectedRequest));
         }
 
-        [Fact]
-        public async Task GetByIamportIdAsync_requests_proper_uri()
+        [Theory]
+        [InlineData("imp_123", "imp_123")]
+        [InlineData("order/A?B", "order%2FA%3FB")]
+        [InlineData("https://example.invalid", "https%3A%2F%2Fexample.invalid")]
+        public async Task GetByIamportIdAsync_requests_proper_uri(string expectedRequest, string expectedSegment)
         {
             // arrange
-            var expectedRequest = Guid.NewGuid().ToString();
             var expectedResult = new IamportResponse<Payment>
             {
                 HttpStatusCode = HttpStatusCode.OK,
             };
-            var expectedPath = $"payments/{expectedRequest}";
+            var expectedPath = $"payments/{expectedSegment}";
             var client = GetMockClient(expectedResult);
             var sut = new PaymentsApi(client);
 
@@ -265,6 +267,17 @@ namespace Iamport.RestApi.Tests.Apis
                     mocked.RequestAsync<object, Payment>(
                         It.Is<IamportRequest>(req =>
                             req.ApiPathAndQueryString.EndsWith(expectedPath))));
+        }
+
+        [Theory]
+        [InlineData(".")]
+        [InlineData("..")]
+        public async Task Payment_ID_paths_reject_dot_segments(string id)
+        {
+            var sut = new PaymentsApi(new Mock<IIamportClient>().Object);
+            await Assert.ThrowsAsync<ArgumentException>(() => sut.GetByIamportIdAsync(id));
+            await Assert.ThrowsAsync<ArgumentException>(() => sut.GetByTransactionIdAsync(id));
+            await Assert.ThrowsAsync<ArgumentException>(() => sut.GetPreparationAsync(id));
         }
 
         [Fact]
@@ -287,6 +300,7 @@ namespace Iamport.RestApi.Tests.Apis
 
         [Theory]
         [InlineData("abcd")]
+        [InlineData("order A+B")]
         [InlineData("abcd:가나다라")]
         [InlineData("1234-가나다라-1234")]
         [InlineData("1234/가나다라/1234")]
@@ -298,7 +312,7 @@ namespace Iamport.RestApi.Tests.Apis
             {
                 HttpStatusCode = HttpStatusCode.OK,
             };
-            var expectedPath = $"payments/find/{WebUtility.UrlEncode(transactionId)}";
+            var expectedPath = $"payments/find/{Uri.EscapeDataString(transactionId)}";
             var client = GetMockClient(expectedResult);
             var sut = new PaymentsApi(client);
 
@@ -331,16 +345,17 @@ namespace Iamport.RestApi.Tests.Apis
                 () => sut.GetByTransactionIdAsync(expectedRequest));
         }
 
-        [Fact]
-        public async Task GetPreparationAsync_requests_proper_uri()
+        [Theory]
+        [InlineData("order", "order")]
+        [InlineData("order A+B", "order%20A%2BB")]
+        public async Task GetPreparationAsync_requests_proper_uri(string expectedRequest, string expectedSegment)
         {
             // arrange
-            var expectedRequest = Guid.NewGuid().ToString();
             var expectedResult = new IamportResponse<PaymentPreparation>
             {
                 HttpStatusCode = HttpStatusCode.OK,
             };
-            var expectedPath = $"payments/prepare/{expectedRequest}";
+            var expectedPath = $"payments/prepare/{expectedSegment}";
             var client = GetMockClient(expectedResult);
             var sut = new PaymentsApi(client);
 

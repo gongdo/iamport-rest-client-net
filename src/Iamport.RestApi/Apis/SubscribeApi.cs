@@ -1,7 +1,6 @@
 ﻿using Iamport.RestApi.Models;
 using System;
 using System.ComponentModel.DataAnnotations;
-using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 
@@ -62,11 +61,6 @@ namespace Iamport.RestApi.Apis
         /// <returns>구매자 정보</returns>
         public async Task<Customer> GetCustomerAsync(string customerId)
         {
-            if (string.IsNullOrEmpty(customerId))
-            {
-                throw new ArgumentNullException(nameof(customerId));
-            }
-
             var request = new IamportRequest
             {
                 ApiPathAndQueryString = GetCustomersPath(customerId),
@@ -83,11 +77,6 @@ namespace Iamport.RestApi.Apis
         /// <returns>구매자 정보</returns>
         public async Task<Customer> DeleteCustomerAsync(string customerId)
         {
-            if (string.IsNullOrEmpty(customerId))
-            {
-                throw new ArgumentNullException(nameof(customerId));
-            }
-
             var request = new IamportRequest
             {
                 ApiPathAndQueryString = GetCustomersPath(customerId),
@@ -202,7 +191,7 @@ namespace Iamport.RestApi.Apis
         }
         private string GetCustomersPath(string customerId)
         {
-            return ApiPathUtility.Build(CustomersPath, WebUtility.UrlEncode(customerId));
+            return ApiPathUtility.Build(CustomersPath, ApiPathUtility.EncodePathSegment(customerId, nameof(customerId)));
         }
 
         private async Task<TResult> SendRequestAsync<TRequest, TResult>(IamportRequest<TRequest> request)
