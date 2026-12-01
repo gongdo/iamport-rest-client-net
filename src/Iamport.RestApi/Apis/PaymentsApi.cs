@@ -4,7 +4,6 @@ using Iamport.RestApi.Models;
 using System.Net.Http;
 using Iamport.RestApi.Extensions;
 using System.ComponentModel.DataAnnotations;
-using System.Net;
 
 namespace Iamport.RestApi.Apis
 {
@@ -86,13 +85,9 @@ namespace Iamport.RestApi.Apis
         /// <returns>결제 결과</returns>
         public async Task<Payment> GetByIamportIdAsync(string iamportId)
         {
-            if (string.IsNullOrEmpty(iamportId))
-            {
-                throw new ArgumentNullException(nameof(iamportId));
-            }
             var request = new IamportRequest
             {
-                ApiPathAndQueryString = GetPathAndQuerystring(iamportId),
+                ApiPathAndQueryString = GetPathAndQuerystring(ApiPathUtility.EncodePathSegment(iamportId, nameof(iamportId))),
                 Method = HttpMethod.Get,
             };
             return await SendRequestAsync<object, Payment>(request);
@@ -107,13 +102,9 @@ namespace Iamport.RestApi.Apis
         /// <returns>결제 결과</returns>
         public async Task<Payment> GetByTransactionIdAsync(string transactionId)
         {
-            if (string.IsNullOrEmpty(transactionId))
-            {
-                throw new ArgumentNullException(nameof(transactionId));
-            }
             var request = new IamportRequest
             {
-                ApiPathAndQueryString = GetPathAndQuerystring($"find/{WebUtility.UrlEncode(transactionId)}"),
+                ApiPathAndQueryString = GetPathAndQuerystring($"find/{ApiPathUtility.EncodePathSegment(transactionId, nameof(transactionId))}"),
                 Method = HttpMethod.Get,
             };
             return await SendRequestAsync<object, Payment>(request);
@@ -128,13 +119,9 @@ namespace Iamport.RestApi.Apis
         /// <returns>결제 준비 정보</returns>
         public async Task<PaymentPreparation> GetPreparationAsync(string transactionId)
         {
-            if (string.IsNullOrEmpty(transactionId))
-            {
-                throw new ArgumentNullException(nameof(transactionId));
-            }
             var request = new IamportRequest
             {
-                ApiPathAndQueryString = GetPathAndQuerystring($"prepare/{WebUtility.UrlEncode(transactionId)}"),
+                ApiPathAndQueryString = GetPathAndQuerystring($"prepare/{ApiPathUtility.EncodePathSegment(transactionId, nameof(transactionId))}"),
                 Method = HttpMethod.Get,
             };
             return await SendRequestAsync<object, PaymentPreparation>(request);
